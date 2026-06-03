@@ -507,7 +507,14 @@ export async function discoverTools(
   mcpClient: Client,
 ): Promise<DiscoveredMCPTool[]> {
   try {
-    const mcpCallableTool = mcpToTool(mcpClient);
+    // Cast required because @google/genai's `mcpToTool` is typed against a
+    // newer @modelcontextprotocol/sdk Client schema that includes
+    // "io.modelcontextprotocol/related-task" metadata and several private
+    // fields not present in the version of the SDK pinned here. The runtime
+    // contract is unchanged; this is purely a type-level drift.
+    const mcpCallableTool = mcpToTool(
+      mcpClient as unknown as Parameters<typeof mcpToTool>[0],
+    );
     const tool = await mcpCallableTool.tool();
 
     if (!Array.isArray(tool.functionDeclarations)) {
